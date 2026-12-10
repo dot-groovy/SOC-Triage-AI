@@ -4,6 +4,8 @@ Triage engine: takes an alert, a log or an IOC, enriches it with VirusTotal and 
 
 Python application with AI that triages raw security alerts and logs, transforming them into analyst-ready incident reports with just one click and automating the repetitive first step of a SOC analyst's work. Extracts IOCs and enriches them with threat intelligence from VirusTotal and AbuseIPDB, detects attacker behaviour through 12 Sigma-inspired detection rules, and maps activities to the MITRE ATT&CK framework using RAG with ChromaDB. A local LLM, powered by Ollama, generates reports with severity levels, confidence scores, and incident response recommendations, ensuring that logs never leave the machine. Includes anti-hallucination guardrails, ensuring that the model grounds its responses exclusively in the provided evidence and techniques. Streamlit interface with 26 automated tests.
 
+more detail: https://dot-groovy.github.io/portfolio/project/003
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
