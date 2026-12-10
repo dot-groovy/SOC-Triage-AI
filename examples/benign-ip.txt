@@ -1,0 +1,1 @@
+DNS query from workstation soc-win to 8.8.8.8 (port 53/UDP), normal response.

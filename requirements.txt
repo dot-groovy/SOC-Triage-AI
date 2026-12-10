@@ -1,0 +1,11 @@
+python-dotenv
+pydantic
+requests
+requests-cache
+ollama
+chromadb
+openai
+typer
+rich
+streamlit
+pytest

@@ -1,0 +1,7 @@
+Sysmon EventID 1 - Process Create
+Computer: soc-win
+User: SOC-WIN\groovy
+Image: C:\Windows\System32\whoami.exe
+CommandLine: whoami /all
+ParentImage: C:\Windows\System32\cmd.exe
+Followed within 30 seconds by: net user /domain ; net localgroup administrators ; ipconfig /all

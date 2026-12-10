@@ -1,0 +1,7 @@
+Wazuh alert level 10 - rule 60204: Multiple Windows logon failures
+Agent: soc-win (10.10.10.30)
+EventID 4625 - An account failed to log on (x12 in 2 minutes)
+Account: Administrator
+Logon type: 3 (network)
+Source address: 10.10.10.40
+Process: NtLmSsp
