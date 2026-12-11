@@ -1,55 +1,21 @@
 # Security Operations Center with Assistant with LLM 
 
-Triage engine: takes an alert, a log or an IOC, enriches it with VirusTotal and AbuseIPDB, finds relevant MITRE ATT&CK techniques via RAG and produces a report with severity and recommended steps.
+Triage engine: takes an alert, a log or an IOC, enriches it with VirusTotal and AbuseIPDB, detects attacker behaviour with fixed rules, finds related MITRE ATT&CK techniques with RAG, and produces a triage report with severity and recommended steps. An Evaluation process then checks whether the severity and the MITRE techniques in that report are correct.
 
-Python application with AI that triages raw security alerts and logs, transforming them into analyst-ready incident reports with just one click and automating the repetitive first step of a SOC analyst's work. Extracts IOCs and enriches them with threat intelligence from VirusTotal and AbuseIPDB, detects attacker behaviour through 12 Sigma-inspired detection rules, and maps activities to the MITRE ATT&CK framework using RAG with ChromaDB. A local LLM, powered by Ollama, generates reports with severity levels, confidence scores, and incident response recommendations, ensuring that logs never leave the machine. Includes anti-hallucination guardrails, ensuring that the model grounds its responses exclusively in the provided evidence and techniques. Streamlit interface with 26 automated tests.
+Python application with AI that triages raw security alerts and logs, transforming them into analyst-ready triage reports with just one click and automating the repetitive first step of a SOC analyst's work. It extracts indicators and enriches them with threat intelligence from VirusTotal and AbuseIPDB, detects attacker behaviour with 12 fixed rules linked to MITRE ATT&CK, and searches with RAG for related techniques in a local index stored in ChromaDB. A local model, running on Ollama, writes the severity, the confidence and the recommended response steps, and the log stays on the machine. The code removes techniques and indicators that are not in the alert and does not let the severity fall below what the rules and the sources have already shown. To calibrate the result and measure precision, the Evaluation process checks whether the severity and the MITRE techniques in the report are correct. Streamlit interface with 38 automated tests.
 
 more detail: https://dot-groovy.github.io/portfolio/project/003
 
-```text
-soc/
-├── soc_assistant/       ← assistant code (Python package)
-│   ├── config.py        ← settings from .env
-│   ├── ioc.py           ← IOC extraction (IPs, domains, hashes)
-│   ├── detections.py    ← behaviour rules mapped to MITRE (run before the LLM)
-│   ├── enrichment.py    ← VirusTotal + AbuseIPDB, with cache
-│   ├── mitre.py         ← MITRE ATT&CK download and parsing
-│   ├── rag.py           ← embeddings + ChromaDB, hybrid search
-│   ├── llm.py           ← Ollama / OpenAI
-│   ├── models.py        ← report format
-│   ├── prompts.py       ← LLM instructions
-│   ├── severity.py      ← minimum severity rules
-│   ├── pipeline.py      ← ties everything together
-│   ├── evaluation.py    ← gold cases and automatic scores
-│   ├── report.py        ← Markdown report
-│   └── cli.py           ← command line
-├── examples/            ← test alerts and logs
-├── tests/               ← automated tests (pytest)
-├── data/                ← MITRE ATT&CK, ChromaDB and cache (not in Git)
-├── reports/             ← generated reports (not in Git)
-├── app.py               ← web interface (Streamlit)
-├── .env.example         ← configuration template
-└── requirements.txt
-```
 
 ## How the MITRE search works
 
-1. The LLM summarises the alert in one English sentence.
-2. Hybrid search in ChromaDB: techniques whose name appears in the alert, the closest ones by vector, and the ones whose text shares the alert's words. The two ranked lists are merged.
-3. Techniques found by the behaviour rules in `detections.py` are always added to that list.
-4. The LLM may only cite techniques from that list; the code removes any others, adds rule techniques it missed, and drops "malicious IOCs" that are not in the input.
-5. Rule hits and threat intelligence set a minimum severity the LLM cannot go below.
+1. The model writes one or two English sentences describing the attacker behaviour visible in the alert. That sentence is only for the search.
+2. The search runs in the local ChromaDB index. It keeps a technique whose name is written in the alert, the closest techniques by vector, and the techniques whose description shares the alert's words. The vector list and the word list are merged into one.
+3. Any technique found by the 12 rules in detections.py is added when the search did not already return it.
+4. The model may cite only techniques from that list. The code removes any other technique, puts back a rule technique the model left out, and drops a malicious indicator that was not in the alert.
+5. The rules and the threat intelligence set a minimum severity. The model may go higher. It cannot go lower.
 
-## Known limitations
-
-- With `llama3.2:3b` on CPU (8 GB RAM) each analysis takes several minutes and quality is limited (severity sometimes underestimated). With `LLM_PROVIDER=openai` or a PC with a GPU, results improve a lot.
-- Without `VT_API_KEY` and `ABUSEIPDB_API_KEY` in `.env` there is no reputation enrichment and no TI-based minimum severity.
-
-## Quick start
-
-Requires Python 3.12 and [Ollama](https://ollama.com/download).
-
-```powershell
+```
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
