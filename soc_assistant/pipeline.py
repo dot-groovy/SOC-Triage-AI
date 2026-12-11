@@ -30,12 +30,18 @@ def _generate_report(request: str, attempts: int = 2) -> Report:
                 raise RuntimeError(f"The LLM returned an invalid report:\n{answer[:500]}")
 
 
-def analyse(text: str) -> tuple[Report, dict, list[dict]]:
+def retrieve(text: str) -> list[dict]:
+    return search(describe_behaviour(text), k=6, original_text=text)
+
+
+def analyse(text: str, retrieval: list[dict] | None = None) -> tuple[Report, dict, list[dict]]:
     iocs = extract_iocs(text)
     enrichment = enrich(iocs)
     detections = detect(text)
 
-    context = search(describe_behaviour(text), k=6, original_text=text)
+    if retrieval is None:
+        retrieval = retrieve(text)
+    context = list(retrieval)
     known = {c["id"] for c in context}
     context += get_techniques([d["technique"] for d in detections if d["technique"] not in known])
 

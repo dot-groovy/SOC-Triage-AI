@@ -7,6 +7,7 @@ from soc_assistant.config import ABUSEIPDB_API_KEY, LLM_PROVIDER, OLLAMA_MODEL, 
 from soc_assistant.detections import detect
 from soc_assistant.ioc import extract_iocs, is_public_ip
 from soc_assistant.models import Report
+from soc_assistant.evaluation import case_for_text, matched
 from soc_assistant.pipeline import analyse
 from soc_assistant.report import save_markdown, technique_url, to_markdown
 
@@ -99,6 +100,22 @@ def render_result_panel(result: dict, current_text: str):
     if result["text"] != current_text:
         st.caption("Result from a previous input. Run Analyse again to refresh.")
     st.info(report.summary)
+
+    graded = case_for_text(result["text"])
+    if graded:
+        cited = {item.id for item in report.mitre_techniques}
+        st.caption(f"Comparison · {graded.filename}")
+        accepted = " or ".join(sorted(graded.severities))
+        severity_tone = "green" if report.severity in graded.severities else "red"
+        st.markdown(f":{severity_tone}-background[Severity] report `{report.severity}` · expected `{accepted}`")
+        if not graded.techniques:
+            st.markdown(":gray-background[Techniques] report not required · expected none")
+        else:
+            found = sorted(matched(cited, graded.techniques))
+            technique_tone = "green" if len(found) == len(graded.techniques) else "red"
+            got = ", ".join(found) if found else "none"
+            wanted = ", ".join(sorted(graded.techniques))
+            st.markdown(f":{technique_tone}-background[Techniques] report `{got}` · expected `{wanted}`")
 
     m1, m2 = st.columns(2)
     m3, m4 = st.columns(2)
@@ -261,14 +278,14 @@ div.st-key-run_analyse button:disabled {
     box-shadow: none !important;
 }
 div.st-key-show_analysis button {
-    background-color: #16a34a !important;
-    color: #fff !important;
-    border-color: #16a34a !important;
+    background-color:
+    color:
+    border-color:
 }
 div.st-key-show_analysis button:hover {
-    background-color: #15803d !important;
-    border-color: #15803d !important;
-    color: #fff !important;
+    background-color:
+    border-color:
+    color:
 }
 div.st-key-show_analysis button:disabled {
     background-color: rgba(128,128,128,0.35) !important;
@@ -303,7 +320,7 @@ div.st-key-results_panel {
     overflow-y: auto !important;
     overflow-x: hidden !important;
     z-index: 1000 !important;
-    background: var(--background-color, #0e1117) !important;
+    background: var(--background-color,
     border-left: 1px solid rgba(128, 128, 128, 0.35) !important;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.25) !important;
     padding: 0.85rem 0.95rem 1.5rem !important;
